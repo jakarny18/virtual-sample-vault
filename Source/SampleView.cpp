@@ -4,6 +4,8 @@
 
 namespace
 {
+    constexpr juce::uint32 unknown = 0xffffffffu;      // critère absent : toujours en bas du tri
+
     // Dans les dossiers, un mot doit commencer un mot : sinon "am" trouverait tout "Samples".
     bool containsWordStart (const std::string& text, const std::string& word)
     {
@@ -39,8 +41,6 @@ void SampleView::sort()
             order[i] = (int) catalog.byName[sortForwards ? i : n - 1 - i];
         return;
     }
-
-    constexpr juce::uint32 unknown = 0xffffffffu;      // toujours en bas, quel que soit le sens
 
     const auto fromFloat = [] (float v)                // l'ordre des bits d'un flottant positif suit sa valeur
     {
