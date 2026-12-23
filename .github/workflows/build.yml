@@ -1,0 +1,35 @@
+name: Build Windows
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurer
+        run: cmake -S . -B build -A x64 -DVSV_BUILD_TESTS=ON
+
+      - name: Compiler
+        run: cmake --build build --config Release --parallel
+
+      - name: Tester
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem build -Recurse -Filter VSVTests.exe | Select-Object -First 1
+          & $exe.FullName
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VirtualSampleVault-Windows
+          if-no-files-found: error
+          path: |
+            build/VirtualSampleVault_artefacts/Release/VST3
+            build/VirtualSampleVault_artefacts/Release/Standalone
